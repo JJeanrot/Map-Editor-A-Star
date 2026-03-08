@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Documentation — button.py</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --border: #e2e0da;
+      --text: #1a1917;
+      --muted: #7a7772;
+      --accent: #2a52be;
+      --tag-bg: #eef1fa;
+      --tag-color: #2a52be;
+      --param-bg: #f0f4ff;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0 2rem;
+      height: 48px;
+    }
+
+    .nav-brand {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 2rem;
+      white-space: nowrap;
+    }
+
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 0 1rem;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav a:hover { color: var(--text); }
+    nav a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+    }
+
+    /* ── FILE HEADER ── */
+    .file-header {
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .file-header h1 {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .file-header p {
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 560px;
+    }
+
+    /* ── IMPORTS ── */
+    .imports-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 3rem;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .imports-block span { color: var(--accent); }
+
+    /* ── SECTION ── */
+    .section-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+    }
+
+    /* ── CLASS CARD ── */
+    .class-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 2rem;
+      overflow: hidden;
+    }
+
+    .class-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .class-header h2 {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--tag-bg);
+      color: var(--tag-color);
+    }
+
+    /* ── ATTRIBUTES TABLE ── */
+    .attr-section {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .attr-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.4rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 0.5rem 0.75rem;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    td:first-child {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    td:nth-child(2) {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    td:nth-child(3) { color: var(--text); font-size: 14px; }
+
+    /* ── METHODS ── */
+    .methods-section { padding: 1.25rem 1.5rem; }
+
+    .method-block {
+      margin-bottom: 1.75rem;
+      padding-bottom: 1.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .method-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .method-sig {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    .method-sig .fn-name { color: var(--accent); }
+
+    .method-desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 0.75rem;
+    }
+
+    .params-list { display: flex; flex-direction: column; gap: 0.3rem; }
+
+    .param-row {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 13px;
+      background: var(--param-bg);
+      border-radius: 4px;
+      padding: 0.35rem 0.75rem;
+    }
+
+    .param-name {
+      font-family: var(--mono);
+      color: var(--accent);
+      min-width: 120px;
+      font-weight: 600;
+    }
+
+    .param-desc { color: var(--muted); }
+
+    .return-row {
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 0.75rem;
+      font-size: 13px;
+      padding: 0.35rem 0.75rem;
+    }
+
+    .return-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      min-width: 120px;
+      padding-top: 2px;
+    }
+
+    .return-desc { color: var(--text); font-size: 13px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">A* Pathfinding — Docs</span>
+  <a href="button.html" class="active">button.py</a>
+  <a href="node.html">node.py</a>
+  <a href="graphe.html">graphe.py</a>
+  <a href="main.html">main.py</a>
+</nav>
+
+<div class="page">
+
+  <div class="file-header">
+    <div class="file-label">Module</div>
+    <h1>button.py</h1>
+    <p>Définition de la classe <code>Button</code> représentant un élément d'interface cliquable dessiné via Pygame.</p>
+  </div>
+
+  <div class="imports-block">
+    <span>import</span> pygame <span>as</span> pg
+  </div>
+
+  <p class="section-title">Classes</p>
+
+  <div class="class-card">
+    <div class="class-header">
+      <h2>Button</h2>
+      <span class="badge">class</span>
+    </div>
+
+    <div class="attr-section">
+      <div class="attr-label">Attributs</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>x</td>
+            <td>int</td>
+            <td>Coordonnée horizontale du coin supérieur gauche du bouton.</td>
+          </tr>
+          <tr>
+            <td>y</td>
+            <td>int</td>
+            <td>Coordonnée verticale du coin supérieur gauche du bouton.</td>
+          </tr>
+          <tr>
+            <td>width</td>
+            <td>int</td>
+            <td>Largeur du bouton en pixels.</td>
+          </tr>
+          <tr>
+            <td>height</td>
+            <td>int</td>
+            <td>Hauteur du bouton en pixels.</td>
+          </tr>
+          <tr>
+            <td>inner_color</td>
+            <td>tuple</td>
+            <td>Couleur de remplissage intérieur du bouton (RVB). Par défaut <code>(200, 200, 200)</code>.</td>
+          </tr>
+          <tr>
+            <td>outer_color</td>
+            <td>tuple</td>
+            <td>Couleur de la bordure du bouton (RVB). Par défaut <code>(0, 0, 0)</code>.</td>
+          </tr>
+          <tr>
+            <td>thickness</td>
+            <td>int</td>
+            <td>Épaisseur de la bordure en pixels. Par défaut <code>2</code>.</td>
+          </tr>
+          <tr>
+            <td>func</td>
+            <td>callable</td>
+            <td>Fonction associée au bouton, exécutée lors d'un clic.</td>
+          </tr>
+          <tr>
+            <td>text</td>
+            <td>str</td>
+            <td>Texte affiché sur le bouton. Par défaut chaîne vide.</td>
+          </tr>
+          <tr>
+            <td>font</td>
+            <td>pygame.font.Font</td>
+            <td>Police utilisée pour le rendu du texte. Par défaut <code>big_font</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="methods-section">
+      <div class="attr-label">Méthodes</div>
+
+      <div class="method-block">
+        <div class="method-sig"><span class="fn-name">__init__</span>(self, x, y, w, h, func)</div>
+        <div class="method-desc">Initialise un bouton avec sa position, ses dimensions et sa fonction associée.</div>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">x</span><span class="param-desc">Coordonnée horizontale du bouton.</span></div>
+          <div class="param-row"><span class="param-name">y</span><span class="param-desc">Coordonnée verticale du bouton.</span></div>
+          <div class="param-row"><span class="param-name">w</span><span class="param-desc">Largeur du bouton.</span></div>
+          <div class="param-row"><span class="param-name">h</span><span class="param-desc">Hauteur du bouton.</span></div>
+          <div class="param-row"><span class="param-name">func</span><span class="param-desc">Fonction à exécuter lors du clic sur le bouton.</span></div>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <div class="method-sig"><span class="fn-name">draw</span>(self, surface)</div>
+        <div class="method-desc">Dessine le bouton et son éventuel texte sur la surface passée en paramètre.</div>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle le bouton est dessiné.</span></div>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <div class="method-sig"><span class="fn-name">click</span>(self, mouse_pos)</div>
+        <div class="method-desc">Renvoie vrai si le bouton est cliqué, faux sinon.</div>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">mouse_pos</span><span class="param-desc">Position de la souris à l'instant du clic.</span></div>
+        </div>
+        <div class="return-row">
+          <span class="return-label">Retourne</span>
+          <span class="return-desc"><code>bool</code> — <code>True</code> si la position de la souris est dans les limites du bouton, <code>False</code> sinon.</span>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <div class="method-sig"><span class="fn-name">set_text</span>(self, text)</div>
+        <div class="method-desc">Affecte le texte passé en paramètre à l'attribut du même nom.</div>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">text</span><span class="param-desc">Texte à afficher sur le bouton.</span></div>
+        </div>
+      </div>
+
+      <div class="method-block">
+        <div class="method-sig"><span class="fn-name">set_font</span>(self, font)</div>
+        <div class="method-desc">Affecte la police passée en paramètre à l'attribut du même nom.</div>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">font</span><span class="param-desc">Police pygame à utiliser pour le rendu du texte du bouton.</span></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

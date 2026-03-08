@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Documentation — main.py</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f7f6f3;
+      --surface: #ffffff;
+      --border: #e2e0da;
+      --text: #1a1917;
+      --muted: #7a7772;
+      --accent: #2a52be;
+      --tag-bg: #eef1fa;
+      --tag-color: #2a52be;
+      --param-bg: #f0f4ff;
+      --mono: 'IBM Plex Mono', monospace;
+      --sans: 'IBM Plex Sans', sans-serif;
+    }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0;
+      padding: 0 2rem;
+      height: 48px;
+    }
+
+    .nav-brand {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 2rem;
+      white-space: nowrap;
+    }
+
+    nav a {
+      font-family: var(--mono);
+      font-size: 12px;
+      text-decoration: none;
+      color: var(--muted);
+      padding: 0 1rem;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    nav a:hover { color: var(--text); }
+    nav a.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 3rem 2rem 6rem;
+    }
+
+    .file-header {
+      margin-bottom: 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .file-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .file-header h1 {
+      font-family: var(--mono);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.75rem;
+    }
+
+    .file-header p {
+      color: var(--muted);
+      font-weight: 300;
+      max-width: 560px;
+    }
+
+    .imports-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 3rem;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 2;
+    }
+
+    .imports-block span { color: var(--accent); }
+    .imports-block a { color: var(--accent); text-decoration: none; border-bottom: 1px dotted var(--accent); }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.25rem;
+      margin-top: 2.5rem;
+    }
+
+    .section-title:first-of-type { margin-top: 0; }
+
+    /* ── GLOBALS TABLE ── */
+    .globals-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 2.5rem;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      text-align: left;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    td {
+      padding: 0.5rem 0.75rem;
+      vertical-align: top;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    td:first-child {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    td:nth-child(2) {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    td:nth-child(3) { color: var(--text); font-size: 14px; }
+
+    /* ── FUNCTION CARDS ── */
+    .fn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+
+    .fn-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+    }
+
+    .fn-name-big {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .fn-sig-params {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .fn-body {
+      padding: 1rem 1.5rem;
+    }
+
+    .fn-desc {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 0.75rem;
+    }
+
+    .fn-desc:last-child { margin-bottom: 0; }
+
+    .params-list { display: flex; flex-direction: column; gap: 0.3rem; }
+
+    .param-row {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 13px;
+      background: var(--param-bg);
+      border-radius: 4px;
+      padding: 0.35rem 0.75rem;
+    }
+
+    .param-name {
+      font-family: var(--mono);
+      color: var(--accent);
+      min-width: 140px;
+      font-weight: 600;
+    }
+
+    .param-desc { color: var(--muted); }
+
+    .return-row {
+      margin-top: 0.5rem;
+      display: flex;
+      gap: 0.75rem;
+      font-size: 13px;
+      padding: 0.35rem 0.75rem;
+    }
+
+    .return-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      min-width: 140px;
+      padding-top: 2px;
+    }
+
+    .return-desc { color: var(--text); font-size: 13px; }
+
+    /* group categories */
+    .fn-group {
+      margin-bottom: 3rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">A* Pathfinding — Docs</span>
+  <a href="button.html">button.py</a>
+  <a href="node.html">node.py</a>
+  <a href="graphe.html">graphe.py</a>
+  <a href="main.html" class="active">main.py</a>
+</nav>
+
+<div class="page">
+
+  <div class="file-header">
+    <div class="file-label">Module</div>
+    <h1>main.py</h1>
+    <p>Point d'entrée du programme. Gère la boucle principale Pygame, le rendu de la carte et de l'interface, ainsi que toutes les interactions utilisateur.</p>
+  </div>
+
+  <div class="imports-block">
+    <span>import</span> pygame <span>as</span> pg<br>
+    <span>import</span> random<br>
+    <span>from</span> <a href="graphe.html">graphe</a> <span>import</span> Graph<br>
+    <span>from</span> <a href="button.html">button</a> <span>import</span> *
+  </div>
+
+  <!-- GLOBALS -->
+  <p class="section-title">Variables globales</p>
+  <div class="globals-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Type</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>buttons</td>
+          <td>list</td>
+          <td>Liste de tous les boutons de l'interface.</td>
+        </tr>
+        <tr>
+          <td>NB_TILES</td>
+          <td>int</td>
+          <td>Nombre de types de tuiles différents (<code>5</code>).</td>
+        </tr>
+        <tr>
+          <td>plain_cost</td>
+          <td>int</td>
+          <td>Coût de déplacement sur une tuile de plaine (<code>2</code>).</td>
+        </tr>
+        <tr>
+          <td>road_cost</td>
+          <td>int</td>
+          <td>Coût de déplacement sur une tuile de route (<code>1</code>).</td>
+        </tr>
+        <tr>
+          <td>forest_cost</td>
+          <td>int</td>
+          <td>Coût de déplacement sur une tuile de forêt (<code>4</code>).</td>
+        </tr>
+        <tr>
+          <td>mountain_cost</td>
+          <td>int</td>
+          <td>Coût de déplacement sur une tuile de montagne (<code>10</code>).</td>
+        </tr>
+        <tr>
+          <td>lake_cost</td>
+          <td>int</td>
+          <td>Coût de déplacement sur une tuile de lac (<code>20</code>).</td>
+        </tr>
+        <tr>
+          <td>tile_costs</td>
+          <td>dict</td>
+          <td>Dictionnaire associant chaque ID de tuile à son coût.</td>
+        </tr>
+        <tr>
+          <td>map</td>
+          <td>list[list[int]]</td>
+          <td>Grille 2D représentant la carte courante.</td>
+        </tr>
+        <tr>
+          <td>graph</td>
+          <td>Graph</td>
+          <td>Instance du graphe utilisé pour le pathfinding.</td>
+        </tr>
+        <tr>
+          <td>start_point</td>
+          <td>tuple</td>
+          <td>Coordonnées <code>(x, y)</code> du point de départ. Par défaut <code>(-1, -1)</code>.</td>
+        </tr>
+        <tr>
+          <td>end_point</td>
+          <td>tuple</td>
+          <td>Coordonnées <code>(x, y)</code> du point d'arrivée. Par défaut <code>(-1, -1)</code>.</td>
+        </tr>
+        <tr>
+          <td>highlighted_path</td>
+          <td>list</td>
+          <td>Liste des positions du chemin trouvé par A*, affiché en rouge sur la carte.</td>
+        </tr>
+        <tr>
+          <td>zoom_scale</td>
+          <td>float</td>
+          <td>Facteur de zoom appliqué aux tuiles. Mis à jour automatiquement selon la taille de la carte.</td>
+        </tr>
+        <tr>
+          <td>map_width</td>
+          <td>int</td>
+          <td>Largeur courante de la carte en nombre de tuiles.</td>
+        </tr>
+        <tr>
+          <td>map_height</td>
+          <td>int</td>
+          <td>Hauteur courante de la carte en nombre de tuiles.</td>
+        </tr>
+        <tr>
+          <td>selected_tileset</td>
+          <td>int</td>
+          <td>ID de la tuile sélectionnée. Valeur négative pour les modes start/end (<code>-1</code> = start, <code>-2</code> = end).</td>
+        </tr>
+        <tr>
+          <td>selection_rect</td>
+          <td>pygame.Rect</td>
+          <td>Rectangle rouge indiquant la tuile sélectionnée dans le panneau de l'interface.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- INITIALISATION -->
+  <p class="section-title">Initialisation</p>
+  <div class="fn-group">
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">init_buttons</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Initialise tous les boutons utilisables pour l'interface.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">load_textures</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Charge dans les variables globales correspondantes les images des tuiles depuis le dossier <code>assets/</code>.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">set_textures</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Charge et ajuste la taille de chaque image en fonction du zoom.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- CARTE -->
+  <p class="section-title">Gestion de la carte</p>
+  <div class="fn-group">
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">resize_map</span>
+        <span class="fn-sig-params">(x, y)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Réinitialise la carte avec des 0 (herbe).</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">x</span><span class="param-desc">Nouvelle longueur de la carte.</span></div>
+          <div class="param-row"><span class="param-name">y</span><span class="param-desc">Nouvelle hauteur de la carte.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">change_map_size</span>
+        <span class="fn-sig-params">(direction, change)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Change la taille de la carte. Fonction à prioriser par rapport à <code>resize_map</code>.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">direction</span><span class="param-desc"><code>-1</code> si on modifie la longueur, <code>1</code> si on modifie la hauteur.</span></div>
+          <div class="param-row"><span class="param-name">change</span><span class="param-desc"><code>-1</code> si on retire une ligne/colonne, <code>1</code> si on en ajoute une.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">randomize_map</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Applique des tuiles sur la carte de façon aléatoire.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">update_zoom_scale</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Met à jour le zoom de la carte. Il se met à jour seulement si la carte déborderait en dehors de l'écran ou sur l'interface.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">add_width</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Ajoute 1 à la longueur de la carte.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">supp_width</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Supprime 1 à la longueur de la carte.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">add_height</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Ajoute 1 à la hauteur de la carte.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">supp_height</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Supprime 1 à la hauteur de la carte.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PATHFINDING -->
+  <p class="section-title">Pathfinding</p>
+  <div class="fn-group">
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">set_diagonals</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Change le statut <code>diagonal_moves</code> du graphe. Si cet attribut est <code>True</code>, chaque node du graphe aura comme voisin non seulement les nodes voisines orthogonalement, mais aussi celles voisines diagonalement.</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">set_start</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Permet de pouvoir sélectionner le point de départ (en bleu).</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">set_end</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Permet de pouvoir sélectionner le point d'arrivée (en rose).</p>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">launch_astar</span>
+        <span class="fn-sig-params">()</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Met à jour le graphe avec tous ses paramètres, puis lance l'algorithme A*. Si l'un des deux points n'est pas valide, aucun chemin ne sera retourné.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RENDU -->
+  <p class="section-title">Rendu</p>
+  <div class="fn-group">
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_ui</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine la partie droite de l'écran qui correspond à l'interface.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle l'interface est dessinée.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_selection_rect</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine un encadré rouge sur la tuile sélectionnée dans l'interface.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle l'encadré est dessiné.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_parameters</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Affiche les paramètres de la longueur (width), la hauteur (height), et l'état des diagonales.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle les paramètres sont affichés.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_buttons</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine tous les boutons.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle les boutons sont dessinés.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_map</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine la carte.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle la carte est dessinée.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_tile</span>
+        <span class="fn-sig-params">(surface, x, y, tile)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine la tuile passée en paramètre.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle la tuile est dessinée.</span></div>
+          <div class="param-row"><span class="param-name">x</span><span class="param-desc">Coordonnée x de la tuile en pixels.</span></div>
+          <div class="param-row"><span class="param-name">y</span><span class="param-desc">Coordonnée y de la tuile en pixels.</span></div>
+          <div class="param-row"><span class="param-name">tile</span><span class="param-desc">Identifiant de l'image de la tuile à dessiner.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_highlighted_path</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine par le biais de ronds rouges le chemin trouvé par A*.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle le chemin est dessiné.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">draw_start_end_point</span>
+        <span class="fn-sig-params">(surface)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Dessine le point de départ (bleu) et le point d'arrivée (rose) s'ils sont définis.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">surface</span><span class="param-desc">Surface pygame sur laquelle les points sont dessinés.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- INTERACTIONS -->
+  <p class="section-title">Interactions</p>
+  <div class="fn-group">
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">left_click</span>
+        <span class="fn-sig-params">(position)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Gère le clic gauche de la souris.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">position</span><span class="param-desc">Position de la souris à cet instant.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">click_tiles_ui</span>
+        <span class="fn-sig-params">(position)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Sélectionne une tuile à placer dans l'interface si la souris se trouve au bon endroit.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">position</span><span class="param-desc">Position de la souris à cet instant.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">click_tiles</span>
+        <span class="fn-sig-params">(position)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Change une tuile de la carte par une tuile préalablement sélectionnée.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">position</span><span class="param-desc">Position de la souris à cet instant.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">set_start_end</span>
+        <span class="fn-sig-params">(position)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Place le point de départ ou le point d'arrivée sur la carte.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">position</span><span class="param-desc">Position de la souris à cet instant.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fn-card">
+      <div class="fn-header">
+        <span class="fn-name-big">click_buttons</span>
+        <span class="fn-sig-params">(position)</span>
+      </div>
+      <div class="fn-body">
+        <p class="fn-desc">Regarde si un bouton est cliqué. Si c'est le cas, on exécute sa fonction associée.</p>
+        <div class="params-list">
+          <div class="param-row"><span class="param-name">position</span><span class="param-desc">Position de la souris à cet instant.</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+</body>
+</html>
